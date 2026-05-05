@@ -1,5 +1,6 @@
 'use client'
 
+import { Suspense } from 'react'
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -12,7 +13,7 @@ const ORDER_STEPS = [
   { status: 'delivered', label: 'Delivered', description: 'Clothes delivered back to you', emoji: '🎉' },
 ]
 
-export default function TrackPage() {
+function TrackContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const orderId = searchParams.get('orderId')
@@ -77,7 +78,6 @@ export default function TrackPage() {
       </div>
 
       <div className="px-6 py-6 space-y-5">
-
         <div className="card">
           <p className="text-xs text-gray-400 mb-1">Order ID</p>
           <p className="font-mono text-sm text-gray-700">{orderId?.slice(0, 8).toUpperCase()}...</p>
@@ -165,8 +165,19 @@ export default function TrackPage() {
         >
           Back to Home
         </button>
-
       </div>
     </div>
+  )
+}
+
+export default function TrackPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F6FF]">
+        <div className="w-8 h-8 border-4 border-[#6C3BFF] border-t-transparent rounded-full animate-spin" />
+      </div>
+    }>
+      <TrackContent />
+    </Suspense>
   )
 }

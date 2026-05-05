@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense } from 'react'
+import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { ArrowLeft, MapPin, Shirt, Loader2, Plus, Minus } from 'lucide-react'
+import { ArrowLeft, Shirt, Loader2, Plus, Minus } from 'lucide-react'
 
-export default function BookingPage() {
+function BookingContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -59,7 +60,6 @@ export default function BookingPage() {
       </div>
 
       <div className="px-6 py-6 space-y-5">
-
         <div className="card flex items-center gap-4">
           <div className="w-12 h-12 bg-[#6C3BFF]/10 rounded-2xl flex items-center justify-center text-xl">👔</div>
           <div>
@@ -141,14 +141,21 @@ export default function BookingPage() {
           onClick={handlePlaceOrder}
           disabled={loading}
         >
-          {loading ? (
-            <Loader2 size={20} className="animate-spin" />
-          ) : (
-            `Place Order • ₹${totalAmount}`
-          )}
+          {loading ? <Loader2 size={20} className="animate-spin" /> : `Place Order • ₹${totalAmount}`}
         </button>
-
       </div>
     </div>
+  )
+}
+
+export default function BookingPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F6FF]">
+        <div className="w-8 h-8 border-4 border-[#6C3BFF] border-t-transparent rounded-full animate-spin" />
+      </div>
+    }>
+      <BookingContent />
+    </Suspense>
   )
 }
