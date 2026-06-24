@@ -28,6 +28,9 @@ export default function PartnerOrders() {
   const [updating, setUpdating] = useState(null)
 
   useEffect(() => {
+    let channel: any = null
+    let cancelled = false
+
     const init = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/login'); return }
@@ -46,11 +49,23 @@ export default function PartnerOrders() {
         .eq('partner_id', partnerData.id)
         .order('created_at', { ascending: false })
 
+      if (cancelled) return
+
       setOrders(ordersData || [])
       setLoading(false)
 
-      const subscription = supabase
-        .channel('partner-orders')
+      const channelName = `partner-orders-${partnerData.id}`
+
+      // Remove any leftover channel with the same name first (fixes dev double-effect issue)
+      const existing = supabase.getChannels().find(c => c.topic === `realtime:${channelName}`)
+      if (existing) {
+        supabase.removeChannel(existing)
+      }
+
+      if (cancelled) return
+
+      channel = supabase
+        .channel(channelName)
         .on('postgres_changes', {
           event: '*',
           schema: 'public',
@@ -64,11 +79,14 @@ export default function PartnerOrders() {
           }
         })
         .subscribe()
-
-      return () => supabase.removeChannel(subscription)
     }
 
     init()
+
+    return () => {
+      cancelled = true
+      if (channel) supabase.removeChannel(channel)
+    }
   }, [])
 
   const updateOrderStatus = async (orderId, newStatus) => {

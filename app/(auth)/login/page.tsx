@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Shirt, ArrowRight, Loader2 } from 'lucide-react'
 import clsx from 'clsx'
 import { supabase } from '@/lib/supabase'
+
 
 function Logo() {
   return (
@@ -146,6 +147,30 @@ export default function LoginPage() {
   const [countdown, setCountdown] = useState(0)
   const [error, setError] = useState('')
 
+  const [checkingSession, setCheckingSession] = useState(true)
+
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        const { data: userData } = await supabase
+          .from('users')
+          .select('role')
+          .eq('id', user.id)
+          .single()
+
+        if (userData?.role === 'partner') {
+          router.push('/partner/dashboard')
+          return
+        } else if (userData?.role === 'customer') {
+          router.push('/customer/dashboard')
+          return
+        }
+      }
+      setCheckingSession(false)
+    }
+    checkSession()
+  }, [])
   const startCountdown = () => {
     setCountdown(30)
     const timer = setInterval(() => {
@@ -229,6 +254,13 @@ export default function LoginPage() {
     setLoading(false)
   }
 
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F6FF]">
+        <div className="w-8 h-8 border-4 border-[#6C3BFF] border-t-transparent rounded-full animate-spin" />
+      </div>
+    )
+  }
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F6FF]">
       <div className="h-2 bg-gradient-to-r from-[#6C3BFF] to-[#FF6B35]" />

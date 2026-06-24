@@ -53,7 +53,6 @@ export default function CustomerDashboard() {
 
   return (
     <div className="min-h-screen bg-[#F7F6FF]">
-      {/* Header */}
       <div className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-[#6C3BFF] rounded-xl flex items-center justify-center">
@@ -61,10 +60,18 @@ export default function CustomerDashboard() {
           </div>
           <span className="font-bold text-gray-900">SPIN</span>
         </div>
-        <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-gray-500">
-          <LogOut size={16} />
-          Logout
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.push('/customer/profile')}
+            className="w-8 h-8 rounded-full bg-[#6C3BFF]/10 flex items-center justify-center"
+          >
+            <span className="text-sm">👤</span>
+          </button>
+          <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-gray-500">
+            <LogOut size={16} />
+            Logout
+          </button>
+        </div>
       </div>
 
       <div className="px-6 py-8">

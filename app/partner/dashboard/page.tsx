@@ -84,10 +84,18 @@ export default function PartnerDashboard() {
           </div>
           <span className="font-bold text-gray-900">SPIN Partner</span>
         </div>
-        <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-gray-500">
-          <LogOut size={16} />
-          Logout
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.push('/partner/profile')}
+            className="w-8 h-8 rounded-full bg-[#FF6B35]/10 flex items-center justify-center"
+          >
+            <span className="text-sm">👤</span>
+          </button>
+          <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-gray-500">
+            <LogOut size={16} />
+            Logout
+          </button>
+        </div>
       </div>
 
       <div className="px-6 py-6 space-y-5">
